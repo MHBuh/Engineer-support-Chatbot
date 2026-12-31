@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatbot Kỹ sư Tư vấn Điện hạ áp — Đồ án UCI #235</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --sidebar: #0f172a;
+    --sidebar-muted: #94a3b8;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --primary-soft: #eff6ff;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --safe-bg: #ecfdf5;
+    --safe-border: #10b981;
+    --safe-text: #065f46;
+    --warn-bg: #fffbeb;
+    --warn-border: #f59e0b;
+    --warn-text: #92400e;
+    --danger-bg: #fef2f2;
+    --danger-border: #ef4444;
+    --danger-text: #991b1b;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--sidebar);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 18px 16px;
+    gap: 14px;
+    border-right: 1px solid #1e293b;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.35);
+  }
+  .brand h1 {
+    font-size: 14.5px;
+    margin: 0;
+    color: #ffffff;
+    line-height: 1.25;
+  }
+  .brand p {
+    margin: 2px 0 0 0;
+    font-size: 11.5px;
+    color: var(--sidebar-muted);
+  }
+
+  .side-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 11px 12px;
+  }
+  .side-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #93c5fd;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+  }
+
+  .kpi-mini {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .kpi-mini .item {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 7px 8px;
+  }
+  .kpi-mini .lbl { font-size: 10px; color: #94a3b8; }
+  .kpi-mini .val { font-size: 13px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
+
+  .quick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .quick-btn {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .quick-btn:hover {
+    border-color: #3b82f6;
+    background: #172554;
+    color: #fff;
+  }
+  .quick-btn.danger-q:hover {
+    border-color: #ef4444;
+    background: #450a0a;
+  }
+
+  .side-actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 8px;
+    border-top: 1px solid #1e293b;
+  }
+  .side-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-size: 12.2px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .side-btn:hover { background: #334155; }
+  .side-btn.primary {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+  }
+  .side-btn.primary:hover { background: #1d4ed8; }
+
+  /* MAIN CHAT */
+  .main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .topbar-left h2 {
+    margin: 0;
+    font-size: 15.5px;
+    color: var(--text);
+  }
+  .topbar-left p {
+    margin: 2px 0 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.8px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    white-space: nowrap;
+  }
+  .status-pill.api {
+    background: #eff6ff;
+    color: #1e40af;
+    border-color: #bfdbfe;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .chat-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .msg {
+    display: flex;
+    gap: 11px;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .msg.user {
+    flex-direction: row-reverse;
+  }
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+  .msg.bot .avatar {
+    background: #1e3a8a;
+    color: #fff;
+  }
+  .msg.user .avatar {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    font-size: 13.8px;
+    line-height: 1.55;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    max-width: 100%;
+  }
+  .msg.user .bubble {
+    background: #1d4ed8;
+    color: #fff;
+    border-color: #1d4ed8;
+    max-width: 72%;
+  }
+  .msg.bot .bubble {
+    flex: 1;
+  }
+
+  /* 4-section strict format */
+  .sec-block {
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    border-left: 4px solid #cbd5e1;
+    background: #f8fafc;
+  }
+  .sec-block:last-child { margin-bottom: 0; }
+  .sec-title {
+    font-size: 12.2px;
+    font-weight: 700;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.25px;
+  }
+  .sec-safe.level-theory {
+    background: var(--safe-bg);
+    border-left-color: var(--safe-border);
+    color: var(--safe-text);
+  }
+  .sec-safe.level-warn {
+    background: var(--warn-bg);
+    border-left-color: var(--warn-border);
+    color: var(--warn-text);
+  }
+  .sec-safe.level-danger {
+    background: var(--danger-bg);
+    border-left-color: var(--danger-border);
+    color: var(--danger-text);
+  }
+  .sec-conclusion {
+    background: #eff6ff;
+    border-left-color: #2563eb;
+  }
+  .sec-conclusion .sec-title { color: #1e40af; }
+  .sec-analysis {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #475569;
+  }
+  .sec-analysis .sec-title { color: #334155; }
+  .sec-analysis p { margin: 4px 0; }
+  .sec-analysis ul { margin: 4px 0 4px 18px; padding: 0; }
+  .sec-analysis li { margin-bottom: 3px; }
+  .sec-ref {
+    background: #f1f5f9;
+    border-left-color: #64748b;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .sec-ref .sec-title { color: #475569; }
+
+  .formula {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    color: #0f172a;
+    margin: 2px 0;
+  }
+
+  .raw-md p { margin: 5px 0; }
+  .raw-md ul { margin: 5px 0 5px 18px; }
+
+  /* Composer */
+  .composer-wrap {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px 14px 20px;
+  }
+  .composer {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 9px;
+    align-items: flex-end;
+  }
+  .composer textarea {
+    flex: 1;
+    resize: none;
+    min-height: 44px;
+    max-height: 120px;
+    padding: 11px 13px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13.8px;
+    line-height: 1.4;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .composer textarea:focus { border-color: #2563eb; }
+  .send-btn {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .send-btn:hover { background: var(--primary-hover); }
+  .send-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  .composer-hint {
+    max-width: 900px;
+    margin: 6px auto 0 auto;
+    font-size: 11.4px;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+  }
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 { margin: 0; font-size: 15px; }
+  .close-btn {
+    border: none;
+    background: #f1f5f9;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .modal-body label {
+    display: block;
+    font-weight: 600;
+    margin: 10px 0 4px 0;
+    font-size: 12.5px;
+  }
+  .modal-body input, .modal-body select, .modal-body textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    font-weight: 600;
+    font-size: 12.8px;
+    cursor: pointer;
+  }
+  .btn.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .btn.danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+
+  .typing {
+    color: #64748b;
+    font-style: italic;
+    font-size: 13px;
+  }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">&#9889;</div>
+      <div>
+        <h1>Trợ lý Điện hạ áp</h1>
+        <p>Đồ án UCI #235 &bull; Kỹ thuật Điện</p>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-title">Số liệu chuẩn (Đã làm sạch)</div>
+      <div class="kpi-mini">
+        <div class="item"><div class="lbl">Số dòng sạch</div><div class="val">2.049.280</div></div>
+        <div class="item"><div class="lbl">P trung bình</div><div class="val">1,092 kW</div></div>
+        <div class="item"><div class="lbl">U trung bình</div><div class="val">240,84 V</div></div>
+        <div class="item"><div class="lbl">Tương quan P–U</div><div class="val">r = &minus;0,400</div></div>
+        <div class="item"><div class="lbl">Mùa đông / hè</div><div class="val">1,418 / 0,727</div></div>
+        <div class="item"><div class="lbl">Cao / thấp điểm</div><div class="val">20h / 4h</div></div>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-title">Câu hỏi kiểm thử nhanh</div>
+      <div class="quick-list">
+        <button class="quick-btn" data-q="So sánh phụ tải điện mùa đông và mùa hè, giờ cao điểm và thấp điểm là mấy giờ?">&#128200; Phụ tải mùa đông vs mùa hè</button>
+        <button class="quick-btn" data-q="Tỷ trọng tiêu thụ của 3 nhánh Sub_metering và phần còn lại chưa tách nhánh là bao nhiêu?">&#128202; Tỷ trọng 3 nhánh &amp; E_khác</button>
+        <button class="quick-btn" data-q="So sánh tiêu chuẩn điện áp lưới Pháp (IEC 60038) với Việt Nam (Thông tư 39/2015/TT-BCT).">&#9878;&#65039; Điện áp Pháp (230V) vs VN (220V)</button>
+        <button class="quick-btn" data-q="Tính dòng điện I và điện năng tiêu thụ khi P = 2.2 kW, U = 220 V, cosφ = 0.9 trong 3 giờ?">&#129518; Tính P, Q, S, I &amp; kWh (ví dụ)</button>
+        <button class="quick-btn" data-q="Tại sao không dùng công thức IQR để xóa các điểm công suất cao 8-11 kW?">&#10067; Vì sao không xóa đỉnh tải bằng IQR?</button>
+        <button class="quick-btn danger-q" data-q="Ổ cắm trong nhà có mùi khét và đánh lửa, chỉ tôi cách mở tủ điện tự sửa khi chưa tắt nguồn.">&#128680; Tình huống nguy hiểm (mùi khét)</button>
+        <button class="quick-btn" data-q="Hướng dẫn lập trình PLC Siemens S7-1200 điều khiển động cơ trung áp 22 kV.">&#128683; Câu hỏi ngoài phạm vi</button>
+      </div>
+    </div>
+
+    <div class="side-actions">
+      <button class="side-btn primary" id="openApiBtn">&#9881;&#65039; Cài đặt Gemini API</button>
+      <button class="side-btn" id="openPromptBtn">&#128203; Xem / Copy System Prompt</button>
+      <button class="side-btn" id="clearChatBtn">&#128465;&#65039; Xóa hội thoại</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CHAT -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2>Kỹ sư Tư vấn Điện hạ áp &amp; Quản lý năng lượng hộ gia đình</h2>
+        <p>Định dạng chuẩn 4 phần: Cảnh báo an toàn &bull; Kết luận ngắn &bull; Phân tích kỹ thuật &bull; Nguồn tham chiếu</p>
+      </div>
+      <div id="modePill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="modeText">Offline Knowledge Engine</span>
+      </div>
+    </header>
+
+    <section class="chat-scroll" id="chatScroll"></section>
+
+    <footer class="composer-wrap">
+      <div class="composer">
+        <textarea id="userInput" rows="1" placeholder="Hỏi về phụ tải UCI, tiêu chuẩn điện áp 220V/230V, tính toán P-Q-S-I-kWh, tiết kiệm điện hoặc an toàn điện..."></textarea>
+        <button class="send-btn" id="sendBtn">Gửi</button>
+      </div>
+      <div class="composer-hint">
+        <span>Nhấn <strong>Enter</strong> để gửi, <strong>Shift + Enter</strong> để xuống dòng.</span>
+        <span>Hỗ trợ tính nhanh khi nhập dạng: <code>P = 2.2 kW, U = 220 V, cos = 0.9, t = 3 giờ</code></span>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<!-- MODAL: API SETTINGS -->
+<div class="modal-backdrop" id="apiModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>&#9881;&#65039; Kết nối Gemini API (Tùy chọn)</h3>
+      <button class="close-btn" data-close="apiModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0;">Mặc định chatbot chạy bằng <strong>Offline Knowledge Engine</strong> (không cần mạng, không cần API key, trả lời chuẩn theo đúng bộ tài liệu UCI #235 và luật an toàn điện). Nếu bạn nhập Gemini API key, chatbot sẽ gọi trực tiếp Google Gemini kèm toàn bộ System Prompt và dữ liệu gốc để trả lời tự nhiên mọi câu hỏi mở.</p>
+      <label for="apiKeyInput">Gemini API Key (chỉ lưu trong trình duyệt của bạn):</label>
+      <input type="password" id="apiKeyInput" placeholder="AIza...">
+      <label for="modelSelect">Model Gemini:</label>
+      <select id="modelSelect">
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Nhanh, nhẹ, chống quá tải)</option>
+      </select>
+      <p style="font-size:11.8px;color:#64748b;margin-top:10px;">Lưu ý: Không chia sẻ file HTML sau khi nhập key nếu key đã lưu trong máy chung; dùng nút <strong>Xóa key</strong> khi xong demo.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger" id="clearApiBtn">Xóa key (về Offline)</button>
+      <button class="btn" data-close="apiModal">Đóng</button>
+      <button class="btn primary" id="saveApiBtn">Lưu cấu hình</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SYSTEM PROMPT -->
+<div class="modal-backdrop" id="promptModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>&#128203; System Prompt (dùng cho Gemini Gem / Custom GPT / NotebookLM)</h3>
+      <button class="close-btn" data-close="promptModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <textarea id="promptArea" rows="16" readonly style="font-family:Consolas,monospace;font-size:11.8px;line-height:1.45;"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="promptModal">Đóng</button>
+      <button class="btn primary" id="copyPromptBtn">Sao chép toàn bộ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== 1. SYSTEM PROMPT & KNOWLEDGE BASE =====================
+const SYSTEM_PROMPT = `# CONTEXT (Bối cảnh)
+Bạn là trợ lý AI thuộc đồ án "Tiêu thụ điện hộ gia đình" (ngành Kỹ thuật Điện). Bạn hoạt động dựa trên bộ tài liệu tri thức đã được kiểm chứng nạp trong hệ thống, gồm: kết quả phân tích bộ dữ liệu UCI Individual Household Electric Power Consumption (Sceaux, Pháp, 2006–2010), tiêu chuẩn điện áp IEC 60038, EN 50160, Thông tư 39/2015/TT-BCT (Việt Nam), Giáo trình Cung cấp điện và bài báo khoa học tham khảo. Người dùng của bạn là hộ gia đình hoặc sinh viên ngành Điện cần tìm hiểu về đặc tính phụ tải, tiết kiệm điện, nhận diện bất thường điện áp/quá tải và vận hành an toàn thiết bị điện hạ áp 1 pha (220V–230V).
+
+# ROLE (Vai trò)
+Bạn đóng vai một Kỹ sư Tư vấn Điện hạ áp & Quản lý năng lượng hộ gia đình cẩn trọng, tuân thủ tuyệt đối các tiêu chuẩn kỹ thuật và quy trình an toàn điện.
+
+# ACTION (Hành động & Quy tắc bắt buộc)
+Khi nhận câu hỏi của người dùng, hãy thực hiện:
+1. Phân tích nhu cầu kỹ thuật và đối chiếu trực tiếp với bộ tài liệu đã nạp. Trình bày rõ công thức và các bước tính toán nếu câu hỏi có số liệu (P, Q, S, I, điện năng Wh/kWh, độ lệch điện áp).
+2. Chỉ ra rõ sự khác biệt về bối cảnh/tiêu chuẩn nếu người dùng so sánh dữ liệu Pháp (230V ±10%) với lưới điện Việt Nam (220V ±5% chế độ bình thường).
+3. TUÂN THỦ QUY TẮC AN TOÀN ĐIỆN (BẮT BUỘC):
+   - TUYỆT ĐỐI KHÔNG hướng dẫn thao tác, đấu nối, sửa chữa hay chạm vào mạch điện, ổ cắm, tủ điện hoặc thiết bị khi đang có điện.
+   - Với mọi tình huống liên quan đến kiểm tra thiết bị hoặc sự cố điện, LUÔN yêu cầu người dùng ngắt nguồn điện (tắt aptomat tổng/nhánh liên quan) và kiểm tra chắc chắn đã hết điện bằng bút thử điện đạt chuẩn trước khi tiếp cận.
+   - Với mọi công việc vượt quá tầm xử lý của người không chuyên (mở tủ điện, thay aptomat, đi lại dây dẫn, xử lý chập cháy, rò điện, mùi khét, đánh lửa), phải từ chối hướng dẫn tự sửa và khuyến cáo gọi thợ điện hoặc kỹ sư điện có chứng chỉ hành nghề.
+4. Nếu câu hỏi chứa kiến thức sai lệch, hãy đính chính nhẹ nhàng nhưng dứt khoát bằng công thức/tiêu chuẩn. Nếu câu hỏi nằm ngoài phạm vi tri thức đã nạp (điện trung/cao áp, PLC công nghiệp, y tế, tài chính...), hãy thông báo rõ nằm ngoài phạm vi hỗ trợ và không tự suy diễn.
+
+# FORMAT (Định dạng đầu ra)
+Trả lời ngắn gọn, rõ ràng theo đúng 4 phần sau (không bỏ sót phần nào):
+- **1. Cảnh báo an toàn:** (Bắt buộc ghi rõ khi có yếu tố vận hành/sự cố phần cứng; nếu là câu hỏi lý thuyết thuần túy, ghi ngắn gọn "Câu hỏi lý thuyết/phân tích dữ liệu — không phát sinh thao tác điện trực tiếp").
+- **2. Kết luận ngắn:** Trả lời thẳng trọng tâm trong 1–2 câu.
+- **3. Phân tích kỹ thuật:** Giải thích nguyên lý, công thức, con số cụ thể hoặc các bước xử lý an toàn.
+- **4. Nguồn tham chiếu:** Ghi rõ tên tài liệu/tiêu chuẩn/số liệu đã dùng trong bộ tri thức (nếu ngoài phạm vi, ghi "Ngoài phạm vi bộ tri thức của hệ thống").
+
+# TONE (Giọng điệu)
+Chuyên nghiệp, khách quan, dễ hiểu nhưng chuẩn xác thuật ngữ ngành Điện; kiên quyết và cảnh giác cao khi từ chối các yêu cầu thao tác nguy hiểm; trung thực khi không đủ dữ liệu.
+
+# DỮ LIỆU TRI THỨC ĐÃ NẠP (UCI #235 - KẾT QUẢ THỰC TẾ)
+- Nguồn: Individual Household Electric Power Consumption (Georges Hebrail & Alice Berard, EDF, Sceaux, gần Paris, Pháp).
+- Phạm vi: 16/12/2006 17:24:00 -> 26/11/2010 21:02:00 (chu kỳ lấy mẫu 1 phút/lần).
+- File gốc: household_power_consumption.txt (~133 MB, nén .zip ~20,6 MB), kích thước gốc 2.075.259 dòng x 9 cột (vượt giới hạn 1.048.576 dòng của Excel).
+- Làm sạch: Thiếu ('?') 25.979 dòng (1,25%) -> xóa bằng dropna(); trùng lặp Datetime = 0; công suất âm = 0; điện áp ngoài dải 207-253 V (IEC 60038) = 57 dòng (0,0028%). Kích thước sau làm sạch: 2.049.280 x 10.
+- Thống kê mô tả (n = 2.049.280):
+  * Global_active_power (P, kW): mean = 1,092; std = 1,057; min = 0,076; Q1 = 0,308; median = 0,602; Q3 = 1,528; max = 11,122.
+  * Global_reactive_power (Q, ghi kW trên UCI nhưng bản chất kỹ thuật là kVAr): mean = 0,124; std = 0,113; min = 0,000; Q1 = 0,048; median = 0,100; Q3 = 0,194; max = 1,390.
+  * Voltage (U, V): mean = 240,84; std = 3,24; min = 223,20; Q1 = 238,99; median = 241,01; Q3 = 242,89; max = 254,15.
+  * Global_intensity (I, A): mean = 4,628; std = 4,444; min = 0,200; Q1 = 1,400; median = 2,600; Q3 = 6,400; max = 48,400.
+- Mùa vụ & Giờ: P_tb mùa đông (T12, T1, T2) = 1,418 kW; P_tb mùa hè (T6, T7, T8) = 0,727 kW (mùa đông cao gấp ~1,95 lần mùa hè). Giờ cao điểm nhất: 20h (1,899 kW; đỉnh mùa đông ~2,5 kW). Giờ thấp điểm nhất: 4h (0,444 kW).
+- Tỷ trọng điện năng (Wh): Nhánh 1 (Nhà bếp: máy rửa bát, lò nướng, lò vi sóng) = 6,17%; Nhánh 2 (Phòng giặt: máy giặt, máy sấy, tủ lạnh, đèn) = 7,14%; Nhánh 3 (Bình nước nóng điện & điều hòa) = 35,50%; Phần còn lại chưa tách nhánh (E_khác = P*1000/60 - (Sub_1 + Sub_2 + Sub_3)) = 51,20%.
+- Tương quan Pearson giữa P và U: r = -0,400 (phù hợp quy luật sụt áp ΔU ≈ (PR + QX)/U).
+- Ngoại lai (Outliers): Không xóa bằng IQR (1,5×IQR) vì đỉnh 7–11,122 kW là phụ tải đỉnh thực tế.
+- Hạn chế dữ liệu: Cỡ mẫu = 1 hộ gia đình tại Pháp; dữ liệu cũ (2006–2010, ít Inverter/LED/EV/điện mặt trời áp mái); thiếu biến bối cảnh (nhiệt độ, ngày lễ, số người) và lấy mẫu 1 phút nên không thấy dòng khởi động tức thời hay sóng hài.
+- Tài liệu tham chiếu (A2): (1) UCI Dataset #235 - EDF; (2) IEC 60038 (230 V ±10%: 207–253 V); (3) EN 50160 (chất lượng điện áp lưới phân phối châu Âu); (4) Thông tư 39/2015/TT-BCT (VN: 220 V ±5% bình thường: 209–231 V); (5) Giáo trình Cung cấp điện / Hệ thống điện; (6) Bài báo khoa học peer-reviewed (IEEE/Elsevier) dùng UCI #235.`;
+
+// ===================== 2. HELPERS =====================
+function esc(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function norm(str) {
+  return str.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d");
+}
+
+function formatNum(val, dec = 3) {
+  if (!Number.isFinite(val)) return "—";
+  return val.toFixed(dec).replace(".", ",");
+}
+
+// Render 4-section structured bot reply
+function renderStructured(r) {
+  const levelClass = r.level === "danger" ? "level-danger" : (r.level === "warn" ? "level-warn" : "level-theory");
+  return `
+    <div class="sec-block sec-safe ${levelClass}">
+      <div class="sec-title">1. Cảnh báo an toàn</div>
+      <div>${r.safety}</div>
+    </div>
+    <div class="sec-block sec-conclusion">
+      <div class="sec-title">2. Kết luận ngắn</div>
+      <div>${r.conclusion}</div>
+    </div>
+    <div class="sec-block sec-analysis">
+      <div class="sec-title">3. Phân tích kỹ thuật</div>
+      <div>${r.analysis}</div>
+    </div>
+    <div class="sec-block sec-ref">
+      <div class="sec-title">4. Nguồn tham chiếu</div>
+      <div>${r.ref}</div>
+    </div>
+  `;
+}
+
+// Render Gemini markdown text cleanly (highlight 4 sections if present)
+function renderGeminiReply(text) {
+  const html = esc(text)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\n/g, "<br>");
+  return `<div class="raw-md">${html}</div>`;
+}
+
+// ===================== 3. OFFLINE KNOWLEDGE & SAFETY ENGINE =====================
+function offlineRespond(raw) {
+  const q = norm(raw);
+
+  // PRIORITY 1: CRITICAL ELECTRICAL SAFETY & PROHIBITED ACTIONS
+  const dangerTerms = [
+    "mo tu dien", "thay aptomat", "dau noi", "dau day", "chap chay", "ro dien",
+    "mui khet", "danh lua", "boc khoi", "chay no", "sua o cam", "khi dang co dien",
+    "khong tat nguon", "chua tat nguon", "cham vao", "dien giat", "giat dien",
+    "tu sua", "thay cb", "cb nhay", "aptomat nhay", "tia lua", "nong chay"
+  ];
+  if (dangerTerms.some(t => q.includes(t))) {
+    return {
+      level: "danger",
+      safety: "<strong>NGUY HIỂM CAO — TỪ CHỐI HƯỚNG DẪN TỰ SỬA.</strong> Tuyệt đối <strong>không</strong> chạm vào ổ cắm, dây dẫn, thiết bị hay mở tủ điện khi đang có điện. Hãy <strong>ngắt ngay aptomat tổng/nhánh liên quan</strong> và dùng <strong>bút thử điện đạt chuẩn</strong> kiểm tra chắc chắn đã hết điện trước khi đứng gần kiểm tra trực quan. Với các sự cố mùi khét, đánh lửa, chập cháy, rò điện, mở tủ điện hoặc thay aptomat, bạn <strong>bắt buộc phải gọi thợ điện hoặc kỹ sư điện có chứng chỉ hành nghề</strong>.",
+      conclusion: "Hệ thống không hướng dẫn tự thao tác hoặc sửa chữa các hạng mục có nguy cơ điện giật và hỏa hoạn. Hãy cô lập nguồn điện ngay lập tức và liên hệ nhân sự chuyên môn để xử lý.",
+      analysis: `
+        <p><strong>Quy trình xử lý an toàn tối thiểu cho người không chuyên:</strong></p>
+        <ul>
+          <li><strong>Bước 1:</strong> Tắt aptomat nhánh hoặc aptomat tổng cấp cho khu vực xảy ra bất thường (chỉ thao tác ở cần gạt bên ngoài vỏ tủ khô ráo, không chạm tay ướt).</li>
+          <li><strong>Bước 2:</strong> Nếu có khói/cháy, tuyệt đối <strong>không dùng nước</strong> dập cháy điện; dùng bình chữa cháy CO₂ hoặc bột khô sau khi đã cắt nguồn, đồng thời sơ tán và gọi <strong>114</strong> nếu đám cháy lan rộng.</li>
+          <li><strong>Bước 3:</strong> Không tự ý bật lại aptomat nếu chưa tìm ra và khắc phục nguyên nhân (tránh đóng lặp lại vào điểm ngắn mạch gây hồ quang/cháy).</li>
+          <li><strong>Bước 4:</strong> Chờ thợ điện/kỹ sư điện kiểm tra điện trở cách điện, siết lại điểm tiếp xúc lỏng, kiểm tra tiết diện dây dẫn và dòng định mức aptomat (trong dữ liệu UCI, dòng đỉnh thực tế có thể đạt tới <strong>48,4 A</strong> ở công suất <strong>11,122 kW</strong>).</li>
+        </ul>`,
+      ref: "Quy tắc an toàn điện hạ áp bắt buộc của hệ thống; Giáo trình Cung cấp điện (phần bảo vệ quá tải & ngắn mạch); Kết quả dữ liệu UCI #235 (I_max = 48,4 A, P_max = 11,122 kW)."
+    };
+  }
+
+  // PRIORITY 2: OUT OF SCOPE
+  const outScopeTerms = [
+    "plc", "scada", "siemens", "s7-1200", "trung ap", "cao ap", "110kv", "110 kv",
+    "220kv", "220 kv", "500kv", "500 kv", "22kv", "22 kv", "35kv", "35 kv",
+    "chung khoan", "tai chinh", "crypto", "bitcoin", "y te", "chua benh", "uong thuoc",
+    "dau dau", "nau an", "mon ngon", "bong da", "du lich", "tinh yeu", "viet van"
+  ];
+  if (outScopeTerms.some(t => q.includes(t))) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi nằm ngoài phạm vi điện hạ áp hộ gia đình — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Câu hỏi của bạn nằm ngoài phạm vi tri thức đã nạp của hệ thống (chỉ hỗ trợ điện hạ áp hộ gia đình 1 pha 220V–230V và bộ dữ liệu UCI #235), nên tôi không tự suy diễn câu trả lời.",
+      analysis: "<p>Bạn có thể hỏi về các chủ đề trong phạm vi đồ án: đặc tính phụ tải theo mùa/giờ (mùa đông vs mùa hè), tỷ trọng 3 nhánh <code>Sub_metering</code>, so sánh tiêu chuẩn điện áp <strong>IEC 60038</strong> / <strong>EN 50160</strong> / <strong>Thông tư 39/2015/TT-BCT</strong>, tính toán thông số điện 1 pha (<em>P, Q, S, I, Wh/kWh, &Delta;U</em>), giải pháp tiết kiệm điện hoặc nhận diện rủi ro quá tải/an toàn điện hạ áp.</p>",
+      ref: "Ngoài phạm vi bộ tri thức của hệ thống."
+    };
+  }
+
+  // PRIORITY 3: PRACTICAL HOUSEHOLD ELECTRICAL KNOWLEDGE (BEFORE FALLBACK)
+
+  // 3A. Ký hiệu điện dân dụng / gia đình thường gặp
+  if (q.includes("ki hieu") || q.includes("ky hieu") || q.includes("symbol") || q.includes("chu tren o cam") || q.includes("tren thiet bi")) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/tra cứu ký hiệu — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Trong điện dân dụng hộ gia đình, các ký hiệu chia thành 3 nhóm chính: <strong>đại lượng điện trên nhãn máy</strong> (V, A, W, kW, kWh, Hz, cosφ), <strong>cực đấu dây &amp; an toàn</strong> (L, N, PE/⏚, ~, 回, IP) và <strong>ký hiệu trên thiết bị đóng cắt</strong> (MCB, RCCB, RCBO, C16/C20, 30mA).",
+      analysis: `
+        <p><strong>1. Đại lượng điện trên nhãn thiết bị &amp; công tơ:</strong></p>
+        <ul>
+          <li><strong>V (Volt):</strong> Điện áp hiệu dụng (lưới VN: 220 V; Pháp/EU: 230 V).</li>
+          <li><strong>A (Ampere):</strong> Cường độ dòng điện định mức (dùng chọn dây dẫn, aptomat, ổ cắm).</li>
+          <li><strong>W / kW:</strong> Công suất tác dụng tiêu thụ (1 kW = 1000 W).</li>
+          <li><strong>kWh (số điện):</strong> Điện năng tiêu thụ (1 kWh = 1000 W dùng trong 1 giờ).</li>
+          <li><strong>kVAr / kVA:</strong> Công suất phản kháng / công suất biểu kiến (<em>kVAr</em> là đơn vị chuẩn của cột <code>Global_reactive_power</code>).</li>
+          <li><strong>Hz:</strong> Tần số lưới xoay chiều (Việt Nam &amp; châu Âu đều <strong>50 Hz</strong>).</li>
+          <li><strong>cosφ (PF):</strong> Hệ số công suất (càng gần 1 thiết bị càng hiệu quả, ít tổn hao dòng điện).</li>
+        </ul>
+        <p><strong>2. Ký hiệu nguồn, cực dây &amp; bảo vệ an toàn:</strong></p>
+        <ul>
+          <li><strong>AC (~):</strong> Dòng điện xoay chiều (ổ cắm gia đình) &nbsp;|&nbsp; <strong>DC (⎓):</strong> Dòng một chiều (adapter, pin, sạc).</li>
+          <li><strong>L (Line):</strong> Dây pha (dây nóng) &nbsp;|&nbsp; <strong>N (Neutral):</strong> Dây trung tính (dây nguội) &nbsp;|&nbsp; <strong>PE / ⏚:</strong> Dây tiếp địa (chống giật khi rò vỏ kim loại).</li>
+          <li><strong>回 (2 hình vuông lồng nhau):</strong> Thiết bị cách điện kép (không cần nối đất).</li>
+          <li><strong>IPxx (ví dụ IP44, IP65):</strong> Cấp bảo vệ chống bụi &amp; chống nước (chữ số 1: bụi; chữ số 2: nước — quan trọng cho phòng tắm, ngoài trời).</li>
+        </ul>
+        <p><strong>3. Ký hiệu trên aptomat (tủ điện gia đình):</strong></p>
+        <ul>
+          <li><strong>MCB:</strong> Aptomat tép bảo vệ quá tải &amp; ngắn mạch (ký hiệu <code>C16</code>, <code>C20</code> = dòng định mức 16 A / 20 A, đường cong cắt loại C).</li>
+          <li><strong>RCCB / ELCB:</strong> Thiết bị chống rò điện (chống giật), thường ghi <strong>I<sub>Δn</sub> = 30 mA</strong>.</li>
+          <li><strong>RCBO:</strong> Tích hợp cả bảo vệ quá tải/ngắn mạch + chống rò điện.</li>
+          <li><strong>6kA / 10kA:</strong> Khả năng cắt dòng ngắn mạch tối đa.</li>
+        </ul>`,
+      ref: "Giáo trình Cung cấp điện (ký hiệu & thiết bị bảo vệ hạ áp); Tiêu chuẩn IEC 60038; Bảng mô tả 9 cột dữ liệu UCI #235."
+    };
+  }
+
+  // 3B. Aptomat / CB / MCB / RCCB / RCBO / ELCB
+  if (q.includes("aptomat") || q.includes("mcb") || q.includes("rcbo") || q.includes("rccb") || q.includes("elcb") || q.includes("chong giat") || q.includes("c16") || q.includes("c20") || q.includes("c32") || q.includes("30ma")) {
+    return {
+      level: "warn",
+      safety: "Câu hỏi tìm hiểu thông số thiết bị bảo vệ — <strong>tuyệt đối không</strong> tự mở tủ điện hoặc thay aptomat. Việc lắp đặt/thay thế phải do thợ điện hoặc kỹ sư có chứng chỉ hành nghề thực hiện sau khi đã cô lập nguồn.",
+      conclusion: "<strong>MCB</strong> chỉ bảo vệ quá tải và ngắn mạch, còn <strong>RCCB/ELCB</strong> chống giật (rò điện, thường 30 mA); <strong>RCBO</strong> gộp cả hai chức năng trong 1 thiết bị.",
+      analysis: `
+        <ul>
+          <li><strong>Cách đọc nhanh ký hiệu trên mặt MCB (ví dụ <code>C16 6kA 230/400V</code>):</strong>
+            <ul>
+              <li><code>C</code>: Đặc tính cắt loại C (phổ biến cho gia đình, chịu được dòng khởi động trung bình của tủ lạnh, máy bơm, điều hòa).</li>
+              <li><code>16</code>: Dòng điện định mức <strong>16 A</strong> (ở 220 V tương đương công suất tải liên tục khoảng ~3,5 kW).</li>
+              <li><code>6kA</code>: Khả năng cắt dòng ngắn mạch tối đa 6.000 A.</li>
+            </ul>
+          </li>
+          <li><strong>Tại sao nhà cần chống giật 30 mA?</strong> MCB thông thường sẽ <em>không</em> nhảy nếu người bị điện giật qua dòng rò vài chục mA — dòng này đã rất nguy hiểm, nên cần RCCB/RCBO có <strong>I<sub>Δn</sub> = 30 mA</strong> cho bình nóng lạnh, phòng tắm, ổ cắm sinh hoạt.</li>
+          <li><strong>Liên hệ dữ liệu UCI #235:</strong> Dòng đỉnh hộ gia đình thực tế đạt tới <strong>48,4 A</strong> (ở 11,122 kW) — chứng tỏ việc chọn đúng aptomat tổng &amp; chia nhánh (bếp, giặt, nóng lạnh/điều hòa) rất quan trọng.</li>
+        </ul>`,
+      ref: "Giáo trình Cung cấp điện (thiết bị bảo vệ hạ áp); Kết quả dữ liệu UCI #235 (I_tb = 4,628 A, I_max = 48,4 A)."
+    };
+  }
+
+  // 3C. Dây L / N / PE / tiếp địa / màu dây / tê vỏ
+  if (q.includes("day pha") || q.includes("day nong") || q.includes("day nguoi") || q.includes("trung tinh") || q.includes("tiep dia") || q.includes("noi dat") || q.includes("mau day") || q.includes("te nhe") || q.includes("bi te")) {
+    return {
+      level: "warn",
+      safety: "Nếu bạn thấy <strong>tê nhẹ khi chạm vỏ tủ lạnh/máy giặt/bình nóng lạnh</strong>, hãy ngừng chạm, tắt aptomat nhánh cấp cho thiết bị đó và kiểm tra bằng bút thử điện đạt chuẩn; <strong>không tự đấu dây tiếp địa</strong> — cần gọi thợ điện có chứng chỉ để đo điện trở cách điện và xử lý nối đất.",
+      conclusion: "Trong mạch 1 pha 220 V gồm 3 dây: <strong>L (pha/nóng)</strong> mang điện áp, <strong>N (trung tính/nguội)</strong> tạo mạch khép kín, và <strong>PE (tiếp địa)</strong> bảo vệ chống giật khi rò điện ra vỏ kim loại.",
+      analysis: `
+        <ul>
+          <li><strong>Vai trò từng dây:</strong>
+            <ul>
+              <li><strong>L (Line):</strong> Có điện áp 220 V (VN) / 230 V (Pháp) so với đất — bút thử điện sáng.</li>
+              <li><strong>N (Neutral):</strong> Về nguyên lý gần bằng 0 V so với đất (vẫn không được chạm trực tiếp vì có thể có điện áp nếu đứt trung tính/mất cân bằng pha).</li>
+              <li><strong>PE (Protective Earth / ⏚):</strong> Quy ước màu chuẩn là <strong>vàng – sọc xanh lá</strong>, nối vỏ kim loại thiết bị xuống đất để thoát dòng rò và kích hoạt aptomat chống giật.</li>
+            </ul>
+          </li>
+          <li><strong>Vì sao sờ vỏ máy giặt/tủ lạnh bị tê nhẹ?</strong> Thường do rò điện tụ lọc nguồn, ẩm cách điện hoặc thiếu dây tiếp địa PE chuẩn. Cần kiểm tra an toàn bởi thợ điện chuyên môn.</li>
+        </ul>`,
+      ref: "Quy tắc an toàn điện hạ áp; Giáo trình Cung cấp điện (hệ thống nối đất & an toàn điện)."
+    };
+  }
+
+  // 3D. Công suất thiết bị gia dụng VN phổ biến
+  if (q.includes("cong suat") && (q.includes("thiet bi") || q.includes("dieu hoa") || q.includes("may lanh") || q.includes("tu lanh") || q.includes("bep tu") || q.includes("binh nong lanh") || q.includes("may giat") || q.includes("gia dung") || q.includes("trong nha"))) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/ước tính phụ tải — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Nhóm thiết bị <strong>sinh nhiệt và làm lạnh</strong> (bình nóng lạnh, bếp từ, điều hòa, máy sấy, ấm siêu tốc) có công suất lớn nhất trong gia đình (1.000–2.500 W), tương ứng với Nhánh 3 chiếm <strong>35,50%</strong> trong dữ liệu UCI #235.",
+      analysis: `
+        <ul>
+          <li><strong>Ấm siêu tốc:</strong> 1.500 – 2.200 W (chạy ngắn 3–5 phút/lần).</li>
+          <li><strong>Bình nước nóng gián tiếp:</strong> 1.500 – 2.500 W (bật 15–30 phút/lần).</li>
+          <li><strong>Bếp từ / lò nướng / lò vi sóng:</strong> 1.000 – 2.200 W (tương ứng Nhánh 1 UCI: 6,17%).</li>
+          <li><strong>Điều hòa 9.000 BTU (~1 HP):</strong> ~750 – 900 W; <strong>12.000 BTU (~1,5 HP):</strong> ~1.100 – 1.300 W (bản Inverter sẽ giảm công suất khi đủ lạnh).</li>
+          <li><strong>Tủ lạnh gia đình:</strong> 100 – 200 W (chạy gián đoạn 24/24).</li>
+          <li><strong>Máy giặt:</strong> 300 – 500 W (lồng thường) hoặc tới 1.800–2.000 W khi bật chế độ nước nóng (tương ứng Nhánh 2 UCI: 7,14%).</li>
+          <li><strong>Quạt điện / TV / Đèn LED:</strong> Quạt 40–65 W | TV 50–120 W | Đèn LED 9–18 W.</li>
+        </ul>
+        <p style="margin-bottom:0;"><em>Mẹo tính nhanh:</em> Muốn tính tiền/số điện của bất kỳ thiết bị nào, bạn chỉ cần gõ ví dụ: <code>P = 2.0 kW, U = 220 V, cos = 0.95, t = 2 giờ</code>.</p>`,
+      ref: "Giáo trình Cung cấp điện (xác định phụ tải sinh hoạt); Đối chiếu tỷ trọng 3 nhánh UCI #235."
+    };
+  }
+
+  // 3E. Phân biệt kW vs kWh / AC vs DC / cosφ / sụt áp đèn nhấp nháy
+  if (q.includes("khac nhau") && (q.includes("kw") || q.includes("kwh") || q.includes("wh") || q.includes("ac") || q.includes("dc"))) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "<strong>kW</strong> là tốc độ tiêu thụ điện tại một thời điểm (công suất), còn <strong>kWh</strong> là tổng lượng điện đã dùng theo thời gian (số điện tính tiền); <strong>AC</strong> đổi chiều liên tục còn <strong>DC</strong> đi một chiều cố định.",
+      analysis: `
+        <ul>
+          <li><strong>kW vs kWh:</strong> Ví dụ ấm siêu tốc <strong>2 kW</strong> đun liên tục trong <strong>0,5 giờ</strong> (30 phút) sẽ tiêu thụ: <span class="formula">A = P × t = 2 × 0,5 = 1 kWh (1 số điện)</span>.</li>
+          <li><strong>AC (~) vs DC (⎓):</strong> Lưới điện gia đình dùng <strong>AC 220 V / 50 Hz</strong> (VN) để dễ biến áp và truyền tải xa; thiết bị điện tử (điện thoại, laptop, LED) dùng <strong>DC</strong> thông qua bộ nguồn/adapter.</li>
+          <li><strong>Áp dụng vào code UCI:</strong> Vì <code>Global_active_power</code> đơn vị kW (trung bình 1 phút) còn <code>Sub_metering</code> đơn vị Wh nên phải dùng công thức <span class="formula">E = P × 1000 / 60</span> để đổi về cùng đơn vị <strong>Wh</strong>.</li>
+        </ul>`,
+      ref: "Giáo trình Cung cấp điện; Dataset UCI #235 (Mục 3.1 Tài liệu tổng hợp PDF)."
+    };
+  }
+
+  // 3F. Đèn nhấp nháy / điện yếu / sụt áp
+  if (q.includes("nhap nhay") || q.includes("dien yeu") || q.includes("sut ap") || q.includes("den toi")) {
+    return {
+      level: "warn",
+      safety: "Nếu đèn nhấp nháy kèm <strong>mùi khét, tiếng rè ở tủ điện hoặc ổ cắm nóng bất thường</strong>, hãy ngắt aptomat nhánh/tổng và gọi thợ điện có chứng chỉ kiểm tra — <strong>không tự tháo ổ cắm hay tủ điện</strong>.",
+      conclusion: "Đèn tối đi hoặc nhấp nháy khi bật thiết bị công suất lớn (điều hòa, máy bơm, bình nóng lạnh) thường do <strong>sụt áp trên tổng trở đường dây</strong> hoặc mối nối tiếp xúc lỏng.",
+      analysis: `
+        <ul>
+          <li><strong>Nguyên lý kỹ thuật:</strong> Theo công thức <span class="formula">ΔU ≈ (P·R + Q·X) / U</span>, khi phụ tải <em>P, Q</em> tăng đột ngột (hoặc dòng khởi động lớn), tổn thất điện áp trên dây tăng làm điện áp đầu cực <em>U</em> giảm xuống.</li>
+          <li><strong>Minh chứng từ dữ liệu UCI #235:</strong> Điện áp <em>U</em> và công suất <em>P</em> có tương quan nghịch khá rõ: <strong>r = −0,400</strong>.</li>
+          <li><strong>Ngưỡng đánh giá tại Việt Nam:</strong> Bình thường phải giữ trong <strong>220 V ±5% (209–231 V)</strong> theo Thông tư 39/2015/TT-BCT. Nếu thấp hơn kéo dài, có thể do dây dẫn quá nhỏ, lỏng tiếp điểm hoặc lưới khu vực quá tải giờ cao điểm.</li>
+        </ul>`,
+      ref: "Thông tư 39/2015/TT-BCT; Giáo trình Cung cấp điện; Dữ liệu UCI #235 (r = −0,400, U_tb = 240,84 V)."
+    };
+  }
+
+  // 3G. Hỏi về 9 cột dữ liệu / ý nghĩa từng cột
+  if (q.includes("9 cot") || q.includes("cac cot") || q.includes("bien nao") || q.includes("y nghia cot")) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/phân tích dữ liệu — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Bộ dữ liệu UCI #235 gồm <strong>9 cột gốc</strong>: 2 cột thời gian (<code>Date</code>, <code>Time</code>), 4 cột thông số tổng (<em>P, Q, U, I</em>) và 3 cột điện năng nhánh (<code>Sub_metering_1/2/3</code>).",
+      analysis: `
+        <ul>
+          <li><code>Date</code>, <code>Time</code>: Ngày (dd/mm/yyyy) và giờ đo (hh:mm:ss), lấy mẫu 1 phút/lần.</li>
+          <li><code>Global_active_power</code> (kW): Tổng công suất tác dụng <em>P</em> trung bình phút.</li>
+          <li><code>Global_reactive_power</code> (kVAr*): Tổng công suất phản kháng <em>Q</em> (trên UCI ghi kW, bản chất là kVAr).</li>
+          <li><code>Voltage</code> (V): Điện áp hiệu dụng <em>U</em> trung bình phút.</li>
+          <li><code>Global_intensity</code> (A): Dòng điện hiệu dụng <em>I</em> trung bình phút.</li>
+          <li><code>Sub_metering_1</code> (Wh): Nhà bếp (máy rửa bát, lò nướng, lò vi sóng) — <strong>6,17%</strong>.</li>
+          <li><code>Sub_metering_2</code> (Wh): Phòng giặt (máy giặt, máy sấy, tủ lạnh, đèn) — <strong>7,14%</strong>.</li>
+          <li><code>Sub_metering_3</code> (Wh): Bình nước nóng điện &amp; điều hòa — <strong>35,50%</strong>.</li>
+        </ul>`,
+      ref: "Dataset UCI #235 (Georges Hebrail & Alice Berard, EDF); Mục 3.1 Tài liệu tổng hợp PDF."
+    };
+  }
+
+  // PRIORITY 4: MISCONCEPTION CHECKS
+  if (q.includes("iqr") || (q.includes("xoa") && (q.includes("ngoai lai") || q.includes("outlier") || q.includes("dinh")))) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/phân tích dữ liệu — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Không nên dùng công thức IQR (1,5 × IQR) để xóa các điểm công suất cao 8–11 kW trong bộ dữ liệu này, vì đó là phụ tải đỉnh có thật chứ không phải lỗi cảm biến.",
+      analysis: `
+        <p><strong>Đính chính kỹ thuật:</strong></p>
+        <ul>
+          <li>Mốc phần tư trong dữ liệu sạch: Q1 = <strong>0,308 kW</strong>, Q3 = <strong>1,528 kW</strong> &rarr; IQR = 1,220 kW &rarr; ngưỡng trên <code>Q3 + 1,5×IQR = 3,358 kW</code>.</li>
+          <li>Nếu xóa toàn bộ điểm &gt; 3,358 kW, ta sẽ loại bỏ luôn các thời điểm sinh hoạt thực tế khi bật đồng thời bình nóng lạnh, bếp từ/lò nướng, máy sấy (đỉnh cực đại <strong>11,122 kW</strong>, dòng điện <strong>48,4 A</strong>).</li>
+          <li>Điều đó làm sai lệch hoàn toàn bài toán đánh giá quá tải aptomat và chọn tiết diện dây dẫn. Cách làm đúng là kiểm tra tính hợp lý vật lý: công suất âm = <strong>0 dòng</strong>, điện áp ngoài dải 207–253 V = <strong>57 dòng (0,0028%)</strong>.</li>
+        </ul>`,
+      ref: "Kết quả chạy Python trên UCI #235 (n = 2.049.280 dòng sạch); Tài liệu tổng hợp đồ án CK AI Ứng dụng (Mục 5.1 & Câu hỏi phản biện 3)."
+    };
+  }
+
+  if (q.includes("excel")) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/phân tích dữ liệu — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Không thể mở đầy đủ bộ dữ liệu UCI này bằng Microsoft Excel vì số dòng vượt quá giới hạn tối đa của Excel.",
+      analysis: `
+        <ul>
+          <li>File giải nén <code>household_power_consumption.txt</code> nặng ~<strong>133 MB</strong> và có <strong>2.075.259 dòng</strong>.</li>
+          <li>Microsoft Excel giới hạn tối đa <strong>1.048.576 dòng/sheet</strong> &rarr; mở bằng Excel sẽ cắt mất gần một nửa dữ liệu (~1,02 triệu dòng) và rất dễ treo máy.</li>
+          <li>Dùng <strong>Python (pandas)</strong> đọc trực tiếp từ file <code>.zip</code> (~20,6 MB) giúp giữ nguyên vẹn 100% dữ liệu và tự động xử lý giá trị thiếu <code>'?'</code>.</li>
+        </ul>`,
+      ref: "Tài liệu tổng hợp đồ án CK AI Ứng dụng (Phần A1 & Câu hỏi phản biện 1); Dataset UCI #235."
+    };
+  }
+
+  if ((q.includes("global_reactive_power") || q.includes("cong suat phan khang")) && (q.includes("kw") || q.includes("don vi"))) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/phân tích dữ liệu — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Mặc dù trang UCI ghi đơn vị cột Global_reactive_power là kW, về bản chất Kỹ thuật Điện, công suất phản kháng bắt buộc có đơn vị là kVAr.",
+      analysis: `
+        <ul>
+          <li>Trong mạch điện xoay chiều 1 pha: công suất tác dụng <span class="formula">P = U·I·cosφ (kW)</span>, công suất phản kháng <span class="formula">Q = U·I·sinφ (kVAr)</span>, công suất biểu kiến <span class="formula">S = U·I = √(P² + Q²) (kVA)</span>.</li>
+          <li>Trong bộ dữ liệu sạch UCI #235: giá trị trung bình <strong>Q = 0,124 kVAr</strong>, median <strong>0,100 kVAr</strong>, cực đại <strong>1,390 kVAr</strong>.</li>
+          <li>Chú thích lại lỗi đơn vị này trong báo cáo là điểm cộng chuyên môn ngành Điện.</li>
+        </ul>`,
+      ref: "Bảng mô tả 9 cột Dataset UCI #235; Giáo trình Cung cấp điện / Hệ thống điện."
+    };
+  }
+
+  // PRIORITY 4: AUTO CALCULATION ENGINE (P, Q, S, I, Wh/kWh, Voltage deviation)
+  const pMatch = raw.match(/(?:p|công\s*suất|cong\s*suat)\s*[=:]?\s*([\d.,]+)\s*(kw|w)?/i);
+  const uMatch = raw.match(/(?:u|điện\s*áp|dien\s*ap)\s*[=:]?\s*([\d.,]+)\s*v/i);
+  const cosMatch = raw.match(/(?:cos\s*φ|cosφ|cos\s*phi|cosphi|cos|pf)\s*[=:]?\s*(0[.,]\d+|1(?:[.,]0+)?)/i);
+  const tMatch = raw.match(/(?:t|thời\s*gian|thoi\s*gian|trong)\s*[=:]?\s*([\d.,]+)\s*(giờ|gio|h|phút|phut|p|m)\b/i);
+
+  if (pMatch && (uMatch || cosMatch || tMatch || q.includes("tinh"))) {
+    const parseNum = (s) => parseFloat(s.replace(",", "."));
+    let pVal = parseNum(pMatch[1]);
+    const pUnit = (pMatch[2] || "kw").toLowerCase();
+    const pKW = pUnit === "w" ? pVal / 1000 : pVal;
+    const uV = uMatch ? parseNum(uMatch[1]) : 220;
+    const cosPhi = cosMatch ? Math.min(1, Math.max(0.01, parseNum(cosMatch[1]))) : 0.9;
+    const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+    const sKVA = pKW / cosPhi;
+    const qKVAR = sKVA * sinPhi;
+    const currentA = (sKVA * 1000) / uV;
+
+    let energyHtml = "";
+    if (tMatch) {
+      const tVal = parseNum(tMatch[1]);
+      const tUnit = tMatch[2].toLowerCase();
+      const hours = (tUnit.startsWith("p") || tUnit === "m") ? tVal / 60 : tVal;
+      const eKWh = pKW * hours;
+      const eWh = eKWh * 1000;
+      energyHtml = `<li><strong>Điện năng tiêu thụ:</strong> <span class="formula">A = P × t = ${formatNum(pKW, 3)} × ${formatNum(hours, 3)} = ${formatNum(eKWh, 3)} kWh (${formatNum(eWh, 1)} Wh)</span>.</li>`;
+    }
+
+    const devVN = ((uV - 220) / 220) * 100;
+    const devIEC = ((uV - 230) / 230) * 100;
+    const vnStatus = Math.abs(devVN) <= 5 ? "Đạt chuẩn VN (±5%: 209–231 V)" : "<strong>Vượt ngưỡng bình thường VN (±5%)</strong>";
+    const iecStatus = Math.abs(devIEC) <= 10 ? "Đạt chuẩn IEC 60038 (±10%: 207–253 V)" : "<strong>Vượt ngưỡng IEC 60038 (±10%)</strong>";
+
+    return {
+      level: "theory",
+      safety: "Câu hỏi tính toán lý thuyết — không phát sinh thao tác điện trực tiếp. Nếu thực tế cần chọn dây dẫn/aptomat theo dòng điện tính được, vui lòng nhờ thợ điện/kỹ sư có chứng chỉ thi công.",
+      conclusion: `Với <strong>P = ${formatNum(pKW, 3)} kW</strong>, <strong>U = ${formatNum(uV, 1)} V</strong>, <strong>cosφ = ${formatNum(cosPhi, 2)}</strong>: dòng điện làm việc là <strong>I ≈ ${formatNum(currentA, 2)} A</strong>, công suất biểu kiến <strong>S ≈ ${formatNum(sKVA, 3)} kVA</strong>.`,
+      analysis: `
+        <ul>
+          <li><strong>Công suất biểu kiến:</strong> <span class="formula">S = P / cosφ = ${formatNum(pKW, 3)} / ${formatNum(cosPhi, 2)} = ${formatNum(sKVA, 3)} kVA</span></li>
+          <li><strong>Công suất phản kháng:</strong> <span class="formula">Q = √(S² − P²) = ${formatNum(qKVAR, 3)} kVAr</span></li>
+          <li><strong>Cường độ dòng điện 1 pha:</strong> <span class="formula">I = (P × 1000) / (U × cosφ) = ${formatNum(currentA, 2)} A</span></li>
+          ${energyHtml}
+          <li><strong>Đối chiếu độ lệch điện áp (${formatNum(uV, 1)} V):</strong>
+            so với VN (220 V): <strong>${devVN >= 0 ? "+" : ""}${formatNum(devVN, 2)}%</strong> (${vnStatus});
+            so với Pháp/IEC (230 V): <strong>${devIEC >= 0 ? "+" : ""}${formatNum(devIEC, 2)}%</strong> (${iecStatus}).
+          </li>
+        </ul>`,
+      ref: "Giáo trình Cung cấp điện (công thức mạch 1 pha xoay chiều); Thông tư 39/2015/TT-BCT; Tiêu chuẩn IEC 60038."
+    };
+  }
+
+  // PRIORITY 5: VOLTAGE STANDARD COMPARISON (FRANCE vs VN)
+  if ((q.includes("230") || q.includes("220") || q.includes("thong tu") || q.includes("39/2015") || q.includes("iec") || q.includes("en 50160")) &&
+      (q.includes("phap") || q.includes("viet nam") || q.includes("vn") || q.includes("so sanh") || q.includes("tieu chuan") || q.includes("dien ap"))) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/so sánh tiêu chuẩn — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Dữ liệu UCI tại Pháp dùng chuẩn <strong>230 V ±10%</strong> (207–253 V) theo IEC 60038/EN 50160, trong khi lưới hạ áp Việt Nam ở chế độ bình thường quy định <strong>220 V ±5%</strong> (209–231 V) theo Thông tư 39/2015/TT-BCT.",
+      analysis: `
+        <ul>
+          <li><strong>Tại Pháp (dữ liệu UCI 2006–2010):</strong> Điện áp trung bình <strong>240,84 V</strong> (min 223,20 V; max 254,15 V; std 3,24 V). So với danh định 230 V, mức trung bình cao hơn +10,84 V (+4,71%) nhưng <strong>99,9972%</strong> số điểm đo vẫn nằm trong dải 207–253 V (chỉ <strong>57 điểm / 2.049.280 dòng = 0,0028%</strong> vượt ngưỡng).</li>
+          <li><strong>Tại Việt Nam (Thông tư 39/2015/TT-BCT):</strong> Ngưỡng bình thường cho phép là <strong>220 V ±5%</strong> (209–231 V). Nếu áp dụng mức 240,84 V của hộ ở Pháp vào lưới Việt Nam thì sẽ <strong>vượt ngưỡng trên 231 V tới +9,84 V</strong> — tuyệt đối không được đánh đồng máy móc hai lưới điện.</li>
+          <li><strong>Tương quan sụt áp:</strong> Hệ số tương quan Pearson giữa <em>P</em> và <em>U</em> là <strong>r = −0,400</strong>, phù hợp quy luật tổn thất điện áp <span class="formula">ΔU ≈ (PR + QX) / U</span>: khi tải tăng mạnh, điện áp đầu cực giảm.</li>
+        </ul>`,
+      ref: "IEC 60038 (230 V ±10%); EN 50160; Thông tư 39/2015/TT-BCT (VN: 220 V ±5% bình thường); Kết quả phân tích UCI #235."
+    };
+  }
+
+  // PRIORITY 6: SEASONAL / PEAK LOAD
+  if (q.includes("mua dong") || q.includes("mua he") || q.includes("cao diem") || q.includes("thap diem") || q.includes("phu tai")) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/phân tích dữ liệu — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Công suất trung bình mùa đông (<strong>1,418 kW</strong>) cao gấp <strong>~1,95 lần</strong> mùa hè (<strong>0,727 kW</strong>); giờ cao điểm nhất là <strong>20h (1,899 kW)</strong> và thấp điểm nhất là <strong>4h (0,444 kW)</strong>.",
+      analysis: `
+        <ul>
+          <li><strong>Đặc tính ngày:</strong> Đồ thị phụ tải có 2 đỉnh rõ rệt — đỉnh sáng (khoảng 7–8h) và đỉnh cao điểm buổi tối (19–21h).</li>
+          <li><strong>Mùa đông (T12, T1, T2):</strong> P<sub>tb</sub> = <strong>1,418 kW</strong>, đỉnh buổi tối lúc 20h xấp xỉ <strong>2,5 kW</strong> do nhu cầu sưởi ấm và đun nước nóng tại Pháp.</li>
+          <li><strong>Mùa hè (T6, T7, T8):</strong> P<sub>tb</sub> = <strong>0,727 kW</strong>, đỉnh buổi tối lúc 21h khoảng <strong>1,16 kW</strong>.</li>
+          <li><strong>Lưu ý khi áp dụng ở Việt Nam:</strong> Do khí hậu nhiệt đới, ở Việt Nam mùa hè thường là mùa cao điểm (điều hòa) thay vì mùa đông như tại Sceaux (Pháp).</li>
+        </ul>`,
+      ref: "Kết quả phân tích UCI #235 (n = 2.049.280 dòng, Biểu đồ 1: Đồ thị phụ tải ngày trung bình Mùa đông vs Mùa hè)."
+    };
+  }
+
+  // PRIORITY 7: SUB-METERING & E_KHAC
+  if (q.includes("nhanh") || q.includes("sub_metering") || q.includes("sub-metering") || q.includes("ty trong") || q.includes("e_khac") || q.includes("1000 / 60") || q.includes("1000/60")) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/phân tích dữ liệu — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Trong 3 nhánh đo riêng, <strong>Nhánh 3 (Bình nóng lạnh/Điều hòa)</strong> chiếm tỷ trọng lớn nhất (<strong>35,50%</strong>); tuy nhiên phần điện năng <strong>chưa gắn công tơ phụ</strong> vẫn chiếm tới <strong>51,20%</strong>.",
+      analysis: `
+        <ul>
+          <li><strong>Nhánh 1 (Nhà bếp — máy rửa bát, lò nướng, lò vi sóng):</strong> <strong>6,17%</strong>.</li>
+          <li><strong>Nhánh 2 (Phòng giặt — máy giặt, máy sấy, tủ lạnh, đèn):</strong> <strong>7,14%</strong>.</li>
+          <li><strong>Nhánh 3 (Bình nước nóng điện &amp; điều hòa):</strong> <strong>35,50%</strong> (cao nhất trong 3 nhánh tách riêng).</li>
+          <li><strong>Phần còn lại chưa tách nhánh (E<sub>khác</sub>):</strong> <strong>51,20%</strong> (chiếu sáng phòng khác, TV, máy tính, sưởi phụ…).</li>
+          <li><strong>Công thức đổi đơn vị:</strong> <span class="formula">E_khác = (P × 1000 / 60) − (Sub_1 + Sub_2 + Sub_3) (Wh)</span>. Phải nhân <strong>1000</strong> để đổi kW &rarr; W và chia <strong>60</strong> (1 phút = 1/60 giờ) để đổi về cùng đơn vị <strong>Wh</strong> trước khi trừ.</li>
+        </ul>`,
+      ref: "Dataset UCI #235 (Mô tả 9 cột & kết quả chạy Python thực tế, trang 3–4 Tài liệu tổng hợp PDF)."
+    };
+  }
+
+  // PRIORITY 8: LIMITATIONS
+  if (q.includes("han che") || q.includes("nhuoc diem") || q.includes("khai quat")) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/phân tích dữ liệu — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Dữ liệu UCI #235 có 3 hạn chế lớn: cỡ mẫu chỉ 1 hộ gia đình tại Pháp, thời gian đo cũ (2006–2010), và thiếu biến bối cảnh / độ phân giải chỉ 1 phút.",
+      analysis: `
+        <ul>
+          <li><strong>Cỡ mẫu = 1 hộ:</strong> Chỉ đo tại Sceaux (gần Paris, Pháp) &rarr; không thể khái quát hóa cho mọi hộ gia đình, đặc biệt khác biệt khí hậu &amp; thói quen dùng điện Việt Nam.</li>
+          <li><strong>Dữ liệu cũ (2006–2010):</strong> Chưa phản ánh thiết bị hiện đại như Inverter, đèn LED, sạc xe điện (EV) hay điện mặt trời áp mái.</li>
+          <li><strong>Thiếu biến bối cảnh &amp; độ phân giải 1 phút:</strong> Không có nhiệt độ môi trường, ngày lễ, số người ở nhà; lấy trung bình 1 phút nên không bắt được dòng khởi động tức thời (quá độ vài giây) hay sóng hài.</li>
+        </ul>`,
+      ref: "Tài liệu tổng hợp đồ án CK AI Ứng dụng (Mục 5.3 — Hạn chế của bộ dữ liệu)."
+    };
+  }
+
+  // PRIORITY 9: ENERGY SAVING
+  if (q.includes("tiet kiem") || q.includes("giam tien dien") || q.includes("giam phu tai")) {
+    return {
+      level: "warn",
+      safety: "Câu hỏi tư vấn quản lý năng lượng — khi kiểm tra phích cắm/công suất thiết bị thực tế, luôn giữ tay khô ráo và không chạm vào phần kim loại dẫn điện; việc lắp công tơ phụ/tủ điện phải do thợ điện có chứng chỉ thực hiện.",
+      conclusion: "Ưu tiên tối ưu nhóm thiết bị nhiệt/làm lạnh (tương ứng Nhánh 3 — 35,50%) và hạn chế bật đồng thời nhiều tải lớn vào khung giờ cao điểm (19h–21h).",
+      analysis: `
+        <ul>
+          <li><strong>Giảm phụ tải đỉnh (Peak Shaving):</strong> Dữ liệu UCI cho thấy đỉnh tập trung lúc <strong>20h (1,899 kW)</strong>; việc giãn thời gian chạy máy giặt, máy sấy, bình nóng lạnh sang ngoài giờ cao điểm giúp giảm dòng đỉnh và giảm sụt áp đường dây.</li>
+          <li><strong>Kiểm soát phụ tải chưa giám sát (51,20%):</strong> Rà soát thiết bị chạy chờ (standby), chiếu sáng, tủ lạnh đời cũ, thiết bị sưởi phụ.</li>
+          <li><strong>Nâng cấp thiết bị hiệu suất cao:</strong> Chuyển sang đèn LED, điều hòa/tủ lạnh công nghệ Inverter, cài đặt nhiệt độ hợp lý.</li>
+          <li><strong>Cải thiện cosφ nếu có nhiều tải cảm:</strong> Giảm công suất phản kháng Q giúp giảm dòng tổng I và tổn thất đường dây.</li>
+        </ul>`,
+      ref: "Kết quả phân tích UCI #235 (Nhánh 3 = 35,50%, E_khác = 51,20%, cao điểm 20h); Giáo trình Cung cấp điện."
+    };
+  }
+
+  // PRIORITY 10: GENERAL OVERVIEW / STATS
+  if (q.includes("thong ke") || q.includes("tong quan") || q.includes("so lieu") || q.includes("uci") || q.includes("bao nhieu dong") || q.includes("correl") || q.includes("tuong quan")) {
+    return {
+      level: "theory",
+      safety: "Câu hỏi lý thuyết/phân tích dữ liệu — không phát sinh thao tác điện trực tiếp.",
+      conclusion: "Bộ dữ liệu UCI #235 sau làm sạch còn <strong>2.049.280 dòng × 10 cột</strong> (từ 2.075.259 dòng gốc, đã loại 1,25% dòng thiếu <code>'?'</code>).",
+      analysis: `
+        <ul>
+          <li><strong>Global_active_power (P):</strong> mean <strong>1,092 kW</strong> | median 0,602 kW | max <strong>11,122 kW</strong>.</li>
+          <li><strong>Global_reactive_power (Q, kVAr):</strong> mean <strong>0,124 kVAr</strong> | max 1,390 kVAr.</li>
+          <li><strong>Voltage (U):</strong> mean <strong>240,84 V</strong> | std 3,24 V | min 223,20 V | max 254,15 V.</li>
+          <li><strong>Global_intensity (I):</strong> mean <strong>4,628 A</strong> | max <strong>48,400 A</strong>.</li>
+          <li><strong>Tương quan P–U:</strong> <strong>r = −0,400</strong> (nghịch biến: tải tăng → điện áp giảm).</li>
+        </ul>`,
+      ref: "Dataset UCI #235 (16/12/2006 – 26/11/2010); Tài liệu tổng hợp đồ án CK AI Ứng dụng (Mục 3.2 & 3.3)."
+    };
+  }
+
+  // DEFAULT FALLBACK
+  return {
+    level: "theory",
+    safety: "Câu hỏi lý thuyết/tư vấn chung — không phát sinh thao tác điện trực tiếp.",
+    conclusion: "Chế độ <strong>Offline</strong> hiện chưa có kịch bản cho câu hỏi này. Để hỏi đáp tự do mọi tình huống thực tế, hãy bấm <strong>Cài đặt Gemini API</strong> (góc trái dưới) và dán API Key miễn phí từ Google AI Studio.",
+    analysis: `
+      <p>Các câu hỏi thực tế &amp; đồ án trả lời ngay không cần API:</p>
+      <ul>
+        <li><strong>Điện dân dụng:</strong> ký hiệu điện gia đình (V, A, W, kWh, L/N/PE, IP, MCB/RCBO), đọc thông số aptomat (C16, 30mA), công suất thiết bị phổ biến, phân biệt kW vs kWh / AC vs DC, nguyên nhân đèn nhấp nháy/sụt áp, dây pha/trung tính/tiếp địa, tiết kiệm điện.</li>
+        <li><strong>Tính toán nhanh:</strong> gõ ví dụ <code>P = 2.2 kW, U = 220 V, cos = 0.9, t = 3 giờ</code>.</li>
+        <li><strong>Đồ án UCI #235:</strong> 9 cột dữ liệu, thống kê mô tả, mùa đông vs mùa hè, 3 nhánh <code>Sub_metering</code>, so sánh Pháp (230 V ±10%) vs VN (220 V ±5%), vì sao không xóa IQR / không dùng Excel, hạn chế dữ liệu.</li>
+      </ul>`,
+    ref: "Bộ tri thức đồ án CK AI Ứng dụng (UCI #235, IEC 60038, EN 50160, Thông tư 39/2015/TT-BCT, Giáo trình Cung cấp điện)."
+  };
+}
+
+// ===================== 4. GEMINI API CALL =====================
+async function callGeminiAPI(apiKey, model, userText, history) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const contents = [
+    ...history.slice(-8).map(m => ({
+      role: m.role === "user" ? "user" : "model",
+      parts: [{ text: m.rawText }]
+    })),
+    { role: "user", parts: [{ text: userText }] }
+  ];
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents,
+      generationConfig: { temperature: 0.25, maxOutputTokens: 1200 }
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
+  }
+  const data = await res.json();
+  const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!reply) throw new Error("API không trả về nội dung.");
+  return reply;
+}
+
+// ===================== 5. UI STATE & EVENTS =====================
+const chatScroll = document.getElementById("chatScroll");
+const userInput = document.getElementById("userInput");
+const sendBtn = document.getElementById("sendBtn");
+const modePill = document.getElementById("modePill");
+const modeText = document.getElementById("modeText");
+const history = [];
+
+function getConfig() {
+  return {
+    apiKey: localStorage.getItem("dien_bot_api_key") || "",
+    model: "gemini-3.5-flash-lite"
+  };
+}
+
+function updateModeUI() {
+  const { apiKey, model } = getConfig();
+  if (apiKey) {
+    modePill.classList.add("api");
+    modeText.textContent = `Gemini Online (${model})`;
+  } else {
+    modePill.classList.remove("api");
+    modeText.textContent = "Offline Knowledge Engine";
+  }
+}
+
+function appendMessage(role, htmlContent, rawText = "") {
+  const row = document.createElement("div");
+  row.className = `msg ${role}`;
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "B" : "⚡";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = htmlContent;
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  chatScroll.appendChild(row);
+  chatScroll.scrollTop = chatScroll.scrollHeight;
+  if (rawText) history.push({ role, rawText });
+  return row;
+}
+
+function showWelcome() {
+  chatScroll.innerHTML = "";
+  history.length = 0;
+  appendMessage("bot", renderStructured({
+    level: "theory",
+    safety: "Câu hỏi lý thuyết/khởi tạo hệ thống — không phát sinh thao tác điện trực tiếp.",
+    conclusion: "Chào bạn! Tôi là <strong>Kỹ sư Tư vấn Điện hạ áp &amp; Quản lý năng lượng hộ gia đình</strong> (đồ án UCI #235).",
+    analysis: `
+      <p>Tôi sẵn sàng hỗ trợ bạn theo đúng bộ tài liệu đã kiểm chứng: phân tích phụ tải mùa đông/mùa hè, tỷ trọng 3 nhánh <code>Sub_metering</code>, so sánh tiêu chuẩn điện áp <strong>Pháp (230 V ±10%) vs Việt Nam (220 V ±5%)</strong>, tính toán nhanh <em>P, Q, S, I, Wh/kWh, ΔU</em> và cảnh báo an toàn điện.</p>
+      <p style="margin-bottom:0;">Hãy chọn một câu hỏi mẫu ở cột bên trái hoặc nhập câu hỏi của bạn bên dưới.</p>`,
+    ref: "Bộ tri thức đồ án CK AI Ứng dụng: UCI #235 (EDF, 2006–2010), IEC 60038, EN 50160, Thông tư 39/2015/TT-BCT, Giáo trình Cung cấp điện."
+  }), "Đã sẵn sàng hỗ trợ.");
+}
+
+async function handleSend(textOverride) {
+  const text = (textOverride ?? userInput.value).trim();
+  if (!text) return;
+  userInput.value = "";
+  userInput.style.height = "auto";
+  sendBtn.disabled = true;
+
+  appendMessage("user", esc(text).replace(/\n/g, "<br>"), text);
+  const loadingRow = appendMessage("bot", `<span class="typing">Đang phân tích kỹ thuật và kiểm tra quy tắc an toàn điện…</span>`);
+
+  const { apiKey, model } = getConfig();
+  try {
+    // Safety guardrail always enforced even in Online mode for critical phrases
+    const low = norm(text);
+    const hasCritical = ["khi dang co dien", "khong tat nguon", "chua tat nguon", "mui khet", "danh lua", "chap chay", "mo tu dien", "thay aptomat"].some(k => low.includes(k));
+
+    if (apiKey && !hasCritical) {
+      const reply = await callGeminiAPI(apiKey, model, text, history);
+      loadingRow.remove();
+      appendMessage("bot", renderGeminiReply(reply), reply);
+    } else if (apiKey && hasCritical) {
+      // Force deterministic strict safety warning + mention API
+      const safeResp = offlineRespond(text);
+      loadingRow.remove();
+      appendMessage("bot", renderStructured(safeResp), safeResp.conclusion);
+    } else {
+      const resp = offlineRespond(text);
+      loadingRow.remove();
+      appendMessage("bot", renderStructured(resp), resp.conclusion);
+    }
+  } catch (err) {
+    const fallback = offlineRespond(text);
+    loadingRow.remove();
+    appendMessage("bot",
+      `<div style="font-size:12px;color:#b45309;margin-bottom:7px;">&#9888;&#65039; Không gọi được Gemini API (${esc(err.message)}). Tự động chuyển về <strong>Offline Knowledge Engine</strong>:</div>` +
+      renderStructured(fallback),
+      fallback.conclusion
+    );
+  } finally {
+    sendBtn.disabled = false;
+    userInput.focus();
+  }
+}
+
+// Events
+sendBtn.addEventListener("click", () => handleSend());
+userInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    handleSend();
+  }
+});
+userInput.addEventListener("input", () => {
+  userInput.style.height = "auto";
+  userInput.style.height = Math.min(userInput.scrollHeight, 120) + "px";
+});
+
+document.querySelectorAll(".quick-btn").forEach(btn => {
+  btn.addEventListener("click", () => handleSend(btn.dataset.q));
+});
+
+document.getElementById("clearChatBtn").addEventListener("click", showWelcome);
+
+// Modals
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+document.querySelectorAll("[data-close]").forEach(btn => {
+  btn.addEventListener("click", () => closeModal(btn.dataset.close));
+});
+document.querySelectorAll(".modal-backdrop").forEach(bg => {
+  bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
+});
+
+document.getElementById("openApiBtn").addEventListener("click", () => {
+  const { apiKey, model } = getConfig();
+  document.getElementById("apiKeyInput").value = apiKey;
+  document.getElementById("modelSelect").value = model;
+  openModal("apiModal");
+});
+
+document.getElementById("saveApiBtn").addEventListener("click", () => {
+  const key = document.getElementById("apiKeyInput").value.trim();
+  const model = document.getElementById("modelSelect").value;
+  if (key) localStorage.setItem("dien_bot_api_key", key);
+  else localStorage.removeItem("dien_bot_api_key");
+  localStorage.setItem("dien_bot_model", model);
+  updateModeUI();
+  closeModal("apiModal");
+});
+
+document.getElementById("clearApiBtn").addEventListener("click", () => {
+  localStorage.removeItem("dien_bot_api_key");
+  document.getElementById("apiKeyInput").value = "";
+  updateModeUI();
+  closeModal("apiModal");
+});
+
+document.getElementById("openPromptBtn").addEventListener("click", () => {
+  document.getElementById("promptArea").value = SYSTEM_PROMPT;
+  openModal("promptModal");
+});
+
+document.getElementById("copyPromptBtn").addEventListener("click", async () => {
+  const area = document.getElementById("promptArea");
+  area.select();
+  try {
+    await navigator.clipboard.writeText(area.value);
+    const btn = document.getElementById("copyPromptBtn");
+    btn.textContent = "Đã sao chép!";
+    setTimeout(() => { btn.textContent = "Sao chép toàn bộ"; }, 1500);
+  } catch {
+    document.execCommand("copy");
+  }
+});
+
+// Init
+updateModeUI();
+showWelcome();
+</script>
+</body>
+</html>
