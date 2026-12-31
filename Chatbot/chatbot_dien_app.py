@@ -190,11 +190,9 @@ with st.sidebar:
             type="password",
             help="Lấy miễn phí tại https://aistudio.google.com/apikey",
         )
-    model_name = st.selectbox(
-        "Model Gemini",
-        ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"],
-        index=0,
-    )
+    # Cố định model gemini-3.5-flash-lite: siêu nhẹ, phản hồi tức thì, không gây quá tải/sập link
+    model_name = "gemini-3.5-flash-lite"
+    st.info("⚡ Đang dùng model: **Gemini 3.5 Flash-Lite** (tốc độ cao, tối ưu chống quá tải)")
     if not HAS_GENAI:
         st.error("Chưa cài `google-genai`. Chạy: `pip install google-genai`")
 
